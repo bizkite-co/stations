@@ -1,9 +1,11 @@
-"""stations CLI — currently ``stations inspect`` (read-only)."""
+"""Stations CLI for read-only inspection and verkit-backed releases."""
 
 from __future__ import annotations
 
 import argparse
 import logging
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,7 +48,67 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Debug logging",
     )
+
+    version_p = sub.add_parser(
+        "version",
+        help="Version and release operations through verkit",
+    )
+    version_sub = version_p.add_subparsers(dest="version_command", required=True)
+    release_p = version_sub.add_parser(
+        "release",
+        help="Promote the package version, tag it, and push through verkit",
+    )
+    release_p.add_argument("part", choices=["major", "minor", "patch"])
+    release_p.add_argument(
+        "--project-root",
+        type=Path,
+        help="Stations Python project directory (default: detect this checkout)",
+    )
+    release_p.add_argument(
+        "--no-push",
+        action="store_true",
+        help="Create the version commit and tag locally without pushing",
+    )
     return parser
+
+
+def _is_stations_project(project_root: Path) -> bool:
+    pyproject = project_root / "pyproject.toml"
+    if not pyproject.is_file():
+        return False
+    try:
+        content = pyproject.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    project_section = re.search(r"(?ms)^\[project\]\s*(.*?)(?=^\[|\Z)", content)
+    return bool(
+        project_section
+        and re.search(
+            r"(?m)^name\s*=\s*['\"]stations-pattern['\"]\s*$",
+            project_section.group(1),
+        )
+    )
+
+
+def _find_stations_project_root(start: Path | None = None) -> Path:
+    """Find this repository's Python project from cwd or the source checkout."""
+    start = (start or Path.cwd()).resolve()
+    for directory in (start, *start.parents):
+        if _is_stations_project(directory):
+            return directory
+        nested_project = directory / "python"
+        if _is_stations_project(nested_project):
+            return nested_project
+
+    # In an editable install, the CLI source remains inside this checkout.
+    source_project = Path(__file__).resolve().parents[2]
+    if _is_stations_project(source_project):
+        return source_project
+
+    raise RuntimeError(
+        "Could not find the stations-pattern Python project. Run this command "
+        "from its checkout or pass --project-root."
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,6 +142,36 @@ def main(argv: list[str] | None = None) -> int:
             plain=args.plain,
         )
         return 0
+
+    if args.command == "version" and args.version_command == "release":
+        try:
+            project_root = (
+                args.project_root.resolve()
+                if args.project_root
+                else _find_stations_project_root()
+            )
+            if not _is_stations_project(project_root):
+                logging.error(
+                    "project root must contain the stations-pattern pyproject.toml: %s",
+                    project_root,
+                )
+                return 2
+            command = [
+                "verkit",
+                "release",
+                args.part,
+                "--project-root",
+                str(project_root),
+            ]
+            if args.no_push:
+                command.append("--no-push")
+            return subprocess.run(command, cwd=project_root.parent, check=False).returncode
+        except FileNotFoundError:
+            logging.error("verkit was not found on PATH; install or activate verkit first")
+            return 127
+        except RuntimeError as exc:
+            logging.error("%s", exc)
+            return 2
 
     parser.print_help()
     return 1

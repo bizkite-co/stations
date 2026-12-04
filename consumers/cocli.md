@@ -71,7 +71,8 @@ path already under the strangler.
 
 **Inspector + `@transform` ergonomics** (decision
 [0008](../decisions/0008-burr-telemetry-and-transform-ergonomics.md)): cocli consumes
-via the pinned `stations` dependency. Thin adapter: `cocli stations inspect`
+via the pinned `stations-pattern` distribution (imported as `stations`). Thin
+adapter: `cocli stations inspect`
 (`cocli/commands/stations_cmd.py`) — resolves campaign queue paths and calls
 `stations.inspect` (read-only). Proof root: a live campaign queue such as
 `campaigns/<campaign>/queues/to-call` or `gm-list`.

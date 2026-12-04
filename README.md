@@ -40,12 +40,13 @@ machine, and code is just what moves things between states.
   its own dog food: decisions are a WAL, this README is a fold of it). Key decisions:
   emission edges (0001), cross-repo identity (0002), packaging (0005), strangler from
   cocli (0006), disposition of overlapping WASI/protocol tasks (0007), Burr telemetry
-  + `@transform` ergonomics (0008).
+  + `@transform` ergonomics (0008), and the interim PyPI distribution name (0011).
 - **[consumers/](./consumers/)** — one thin onramp doc per system that adopts this
   vocabulary. Each onramp *links back* here rather than copying definitions — station
   membership is path-encoded and changes as records move, so identity beats path (see
   GLOSSARY.md § Cross-repo referencing).
-- **[python/](./python/)** — reference package: Protocols, `LocalPathBackend` +
+- **[python/](./python/)** — reference distribution `stations-pattern` (import and
+  CLI name `stations`): Protocols, `LocalPathBackend` +
   `S3PathBackend`, queue/log/index edges, `DefaultTransformEngine` + `DefaultCompactor`,
   `@transform` + `ApplicationBuilder`, and `stations inspect` (read-only). Consumer
   cutover of production loops remains [0006](./decisions/0006-strangler-migration-from-cocli.md)

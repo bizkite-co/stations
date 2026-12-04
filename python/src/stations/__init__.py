@@ -159,4 +159,9 @@ __all__ = [
     "transform",
 ]
 
-__version__ = "0.5.5"
+try:
+    from importlib.metadata import PackageNotFoundError, version
+
+    __version__ = version("stations-pattern")
+except PackageNotFoundError:
+    __version__ = "0+unknown"

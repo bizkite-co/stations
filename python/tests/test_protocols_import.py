@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
+
 import stations
 from stations import protocols
 
 
 def test_package_version() -> None:
-    assert stations.__version__ == "0.5.5"
+    assert stations.__version__ == version("stations-pattern")
 
 
 def test_protocol_names_exported() -> None:

@@ -1,5 +1,5 @@
 [project]
-name = "stations"
+name = "stations-pattern"
 version = "0.5.5"
 description = "Reference implementation for typed file-path stations (queue/WAL/index)."
 readme = "README.md"

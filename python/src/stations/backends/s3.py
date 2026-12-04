@@ -56,7 +56,7 @@ class S3PathBackend:
             except ImportError as exc:
                 raise ImportError(
                     "S3PathBackend requires boto3. Install with: "
-                    "pip install 'stations[s3]' or ensure boto3 is available."
+                    "pip install 'stations-pattern[s3]' or ensure boto3 is available."
                 ) from exc
             client = boto3.client("s3")
         self.bucket = bucket

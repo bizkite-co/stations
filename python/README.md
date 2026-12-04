@@ -1,6 +1,9 @@
-# stations (Python reference package)
+# stations-pattern (Python reference package)
 
 Language-facing surface for the [stations](../) pattern language.
+
+The PyPI distribution is named `stations-pattern`; the Python import package
+and CLI remain `stations`.
 
 ## Status
 
@@ -25,7 +28,7 @@ Until PyPI publish, depend by path or git:
 ```toml
 # pyproject.toml
 dependencies = [
-  "stations @ git+https://github.com/bizkite-co/stations.git#subdirectory=python",
+  "stations-pattern @ git+https://github.com/bizkite-co/stations.git#subdirectory=python",
 ]
 ```
 
@@ -42,6 +45,20 @@ stations inspect /path/to/station-or-queues-root
 stations inspect --plain --no-leases ./queues/gm-list
 python -m stations inspect .
 ```
+
+## Version and release
+
+The CLI delegates version releases to `verkit`, which must be installed and on
+`PATH`:
+
+```bash
+stations version release patch
+stations version release patch --no-push
+```
+
+From the repository root, Stations selects `python/pyproject.toml` and passes
+it to verkit. The default release commits the version bump, creates a `vX.Y.Z`
+tag, and pushes the branch and tag. Use `--no-push` to keep the release local.
 
 ## Decorator
 
@@ -87,4 +104,5 @@ python/
 
 ## Normative docs (repo root)
 
-- `../GLOSSARY.md`, `../spec/*`, `../decisions/0005`, `../decisions/0008`
+- `../GLOSSARY.md`, `../spec/*`, `../decisions/0005`, `../decisions/0008`,
+  `../decisions/0011`

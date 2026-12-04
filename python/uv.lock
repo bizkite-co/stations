@@ -1391,7 +1391,7 @@ wheels = [
 ]
 
 [[package]]
-name = "stations"
+name = "stations-pattern"
 version = "0.5.5"
 source = { editable = "." }
 dependencies = [
