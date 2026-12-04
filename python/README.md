@@ -40,6 +40,15 @@ uv add --editable /path/to/stations/python
 
 ## CLI
 
+From the repository root, set up the Python environment and invoke the CLI with uv:
+
+```bash
+uv sync --project python
+uv run --project python stations inspect .
+```
+
+After activating `python/.venv`, the `stations` command is available directly.
+
 ```bash
 stations inspect /path/to/station-or-queues-root
 stations inspect --plain --no-leases ./queues/gm-list
@@ -52,13 +61,15 @@ The CLI delegates version releases to `verkit`, which must be installed and on
 `PATH`:
 
 ```bash
-stations version release patch
-stations version release patch --no-push
+uv run --project python stations version
+uv run --project python stations version release patch
+uv run --project python stations version release patch --no-push
 ```
 
-From the repository root, Stations selects `python/pyproject.toml` and passes
-it to verkit. The default release commits the version bump, creates a `vX.Y.Z`
-tag, and pushes the branch and tag. Use `--no-push` to keep the release local.
+From the repository root, Stations selects `python/pyproject.toml` and passes it to
+verkit. The default release commits the version bump, creates a `vX.Y.Z` tag, and pushes
+the branch and tag. Use `--no-push` to keep the release local. `verkit` must also be
+installed and available on `PATH` for release commands.
 
 ## Decorator
 

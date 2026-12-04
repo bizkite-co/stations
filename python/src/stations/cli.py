@@ -53,7 +53,16 @@ def _build_parser() -> argparse.ArgumentParser:
         "version",
         help="Version and release operations through verkit",
     )
-    version_sub = version_p.add_subparsers(dest="version_command", required=True)
+    version_sub = version_p.add_subparsers(dest="version_command")
+    inspect_version_p = version_sub.add_parser(
+        "inspect",
+        help="Show the Stations project version through verkit",
+    )
+    inspect_version_p.add_argument(
+        "--project-root",
+        type=Path,
+        help="Stations Python project directory (default: detect this checkout)",
+    )
     release_p = version_sub.add_parser(
         "release",
         help="Promote the package version, tag it, and push through verkit",
@@ -143,11 +152,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    if args.command == "version" and args.version_command == "release":
+    if args.command == "version":
         try:
+            version_command = args.version_command or "inspect"
             project_root = (
                 args.project_root.resolve()
-                if args.project_root
+                if getattr(args, "project_root", None)
                 else _find_stations_project_root()
             )
             if not _is_stations_project(project_root):
@@ -156,15 +166,23 @@ def main(argv: list[str] | None = None) -> int:
                     project_root,
                 )
                 return 2
-            command = [
-                "verkit",
-                "release",
-                args.part,
-                "--project-root",
-                str(project_root),
-            ]
-            if args.no_push:
-                command.append("--no-push")
+            if version_command == "inspect":
+                command = [
+                    "verkit",
+                    "inspect",
+                    "--project-root",
+                    str(project_root),
+                ]
+            else:
+                command = [
+                    "verkit",
+                    "release",
+                    args.part,
+                    "--project-root",
+                    str(project_root),
+                ]
+                if args.no_push:
+                    command.append("--no-push")
             return subprocess.run(command, cwd=project_root.parent, check=False).returncode
         except FileNotFoundError:
             logging.error("verkit was not found on PATH; install or activate verkit first")

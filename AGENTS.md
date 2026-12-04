@@ -7,9 +7,16 @@ Packaging metadata and release version live in `python/pyproject.toml`.
 ## Version and release workflow
 
 - Use `verkit` for version bumps and Git tags; do not hand-edit the version.
-- From this repository root, run `stations version release <major|minor|patch>`.
+- The Python project is nested at `python/`. Set it up from the repository root with
+  `uv sync --project python`.
+- From the repository root, inspect the version with
+  `uv run --project python stations version`.
+- Release with
+  `uv run --project python stations version release <major|minor|patch>`.
 - This delegates to `verkit release <part> --project-root python`; add `--no-push`
   to prepare the commit and tag locally.
+- `make` shows available shortcuts; `make release PART=patch NO_PUSH=1` prepares a
+  local release without pushing.
 - `verkit release` commits the version change, creates a `vX.Y.Z` tag, and pushes
   the branch and tag by default. Add `--no-push` to prepare the release locally.
 - The distribution version is read from installed metadata by `stations.__version__`.

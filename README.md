@@ -52,6 +52,21 @@ machine, and code is just what moves things between states.
   cutover of production loops remains [0006](./decisions/0006-strangler-migration-from-cocli.md)
   Phases 3–4.
 
+## Development setup
+
+The Python project is nested under `python/`, so run its commands from the repository
+root with `uv --project`:
+
+```bash
+uv sync --project python
+uv run --project python stations version
+uv run --project python stations inspect .
+```
+
+`make` lists the same common commands. For a release, use
+`make release PART=patch NO_PUSH=1` to prepare the version commit and tag locally;
+omit `NO_PUSH=1` to push the branch and tag.
+
 ## Status
 
 Pattern language + on-disk contract + Protocol surface are drafted; two systems
