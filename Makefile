@@ -1,19 +1,17 @@
-.DEFAULT_GOAL := help
+#!/usr/bin/env bash
+PHONY: help
+help: ## Display this help screen
+    @echo "Available commands:"
+    @awk 'BEGIN {FS = ":.*?## "}; /^[a-zA-Z0-9_-]+:.*?## / {printf "  \033[32m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: help setup version inspect release
+# ==============================================================================
+# Application Tasks
+# ==============================================================================
 
-help:
-	@printf '%s\n' \
-	  'Stations development commands:' \
-	  '  make setup                         Sync the Python project environment' \
-	  '  make version                       Show the package version' \
-	  '  make inspect [ARGS="..."]          Run stations inspect' \
-	  '  make release PART=patch [NO_PUSH=1]'
-
-setup:
+setup: ## Setup the project
 	uv sync --project python
 
-version:
+version: ## Run verkit version command
 	uv run --project python stations version
 
 inspect:
